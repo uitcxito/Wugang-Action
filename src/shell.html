@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1519">
+<title>雾冈行动 · 城区指挥部</title>
+<style>
+:root{
+ color-scheme:dark;--bg:#101111;--panel:#1b1c1b;--line:#383a37;--text:#edece4;--sub:#c5c3b9;--muted:#a09f95;--gold:#f0ba70;--mint:#93e2c5;
+ --sans:"Barlow Condensed","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px var(--sans)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.top{display:flex;align-items:center;gap:24px;min-height:68px;padding:10px clamp(16px,2.2vw,42px);background:linear-gradient(180deg,#222321,#181918);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:37px;height:37px;color:var(--gold);flex:none}
+h1{font-size:23px;letter-spacing:.12em;font-weight:850;line-height:1.2}
+.brand small{font:9px var(--mono);letter-spacing:.16em;color:#beb8aa;white-space:nowrap}
+.top-stats,.header-actions,.dialog-actions,.map-tools,.model-switch{display:flex;align-items:center;gap:6px}
+.top-stats{margin-left:auto;gap:18px}.stat{display:grid;gap:3px;border-left:1px solid #45443f;padding-left:18px}
+.stat span,.eyebrow{color:var(--muted);font-size:10px;letter-spacing:.13em;font-weight:650}
+.stat strong{font:600 15px var(--mono);color:var(--text);white-space:nowrap}
+.manual,.map-tools button{background:#242524;border:1px solid #4d4d46;border-radius:2px;color:#e6e3d9;min-height:34px;padding:6px 11px;font-size:12px;white-space:nowrap}
+.manual:hover,.map-tools button:enabled:hover{background:#383731;border-color:#a09a89}
+main{max-width:1980px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,380px);gap:12px;align-items:start;padding:15px clamp(12px,1.9vw,36px) 24px}
+.workspace,aside{background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.workspace{position:relative}
+.field{position:relative;overflow:hidden;isolation:isolate;background:#161c1e}
+.field canvas{display:block;touch-action:manipulation;transform-origin:0 0;width:100%;height:clamp(430px,calc(100vh - 265px),880px)}
+.field.zoomed canvas{cursor:grab;touch-action:none}.field.zoomed canvas:active{cursor:grabbing}
+.map-head{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:16px 19px 24px;background:linear-gradient(#080909bf,transparent);pointer-events:none}
+.map-title{min-width:0;text-shadow:0 1px 9px #000}.map-title .micro{font:600 9px var(--mono);letter-spacing:.18em;color:#e5c18f}
+.map-head h2{font-size:clamp(20px,2.1vw,38px);line-height:1.25;font-weight:850;letter-spacing:.05em;margin-top:3px;color:#fff6e6}
+.map-tools{pointer-events:auto;flex:none;gap:2px;padding:2px;border:1px solid #beb8a452;background:#181916c9}
+.map-tools button{font-size:11px;min-width:30px;min-height:29px;padding:3px 6px;border:0;background:transparent}
+.map-tools button[aria-pressed=true]{color:var(--gold);background:#5e482b}
+.map-tools button:disabled{opacity:.45}
+.map-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:13px;padding:7px 14px;background:#181a19;border-block:1px solid var(--line);font-size:11px;color:var(--sub)}
+#saveState{font-size:10px;margin-right:auto;color:var(--muted)}
+#saveState:empty{display:none}
+.map-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.map-legend i{width:6px;height:6px;transform:rotate(45deg);background:#f3b77b}
+.map-legend span:first-of-type i{background:var(--mint)}.map-legend b{font:700 13px var(--mono);color:#ffa465}
+.districts{padding:10px 14px 12px}
+#districtList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+#districtList button{min-height:36px;padding:6px 3px;border-radius:2px;border:1px solid #40423f;background:#232523;color:#d8d9d1;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#districtList button:hover,#districtList button[aria-pressed=true],#districtList button.active{border-color:#b79a72;background:#373127;color:#ffe2ae}
+.report{display:flex;align-items:baseline;gap:11px;padding:10px 14px;background:#181a18;border-top:1px solid var(--line)}
+.report small{flex:none;font-size:11px;color:var(--gold);font-weight:700}#log{font-size:13px;line-height:1.55;color:var(--sub)}
+aside{display:flex;flex-direction:column;background:linear-gradient(125deg,#252622,#1b1d1b 66%)}
+.model-view{position:relative;isolation:isolate;background:radial-gradient(ellipse at 53% 84%,#393a35 0, #21231f 46%,#141615 92%);border-bottom:1px solid var(--line);overflow:hidden}
+.model-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 13px 0}
+.model-head h2{font-size:14px;letter-spacing:.04em}.model-switch{gap:0}
+.model-switch button{min-height:27px;border:1px solid #4a4d45;background:#191b19;color:var(--muted);font-size:11px;padding:3px 8px}
+.model-switch button+button{border-left:0}
+.model-switch button[aria-pressed=true]{color:var(--gold);background:#373127}
+#modelCanvas{display:block;width:100%;height:clamp(115px,14vh,180px);cursor:grab;touch-action:pan-y}
+#modelCanvas:active{cursor:grabbing}
+.rotate-hint{pointer-events:none;position:absolute;bottom:5px;right:9px;color:#b8b5a7;font-size:9px;text-shadow:0 1px 3px black}
+.pane{padding:12px 16px;border-bottom:1px solid var(--line)}
+.pane:last-child{border:0}
+#sector{font-size:clamp(20px,1.7vw,27px);letter-spacing:.01em;line-height:1.25;margin:4px 0 5px}
+#intel,#bonus,#bonusList,#tip,#cooldown,#statusText{font-size:12px;line-height:1.55;color:var(--sub)}
+#bonus{color:#d8c7a7;margin-top:7px}
+progress{appearance:none;width:100%;display:block;height:4px;border:0;background:#393c35;margin-top:6px;accent-color:var(--gold)}
+progress::-webkit-progress-bar{background:#393c35}progress::-webkit-progress-value{background:var(--gold)}progress::-moz-progress-bar{background:var(--gold)}
+#power{font-size:19px;margin:3px 0 9px;font-variant-numeric:tabular-nums}
+#orders{display:grid;gap:5px}
+#orders button{display:flex;align-items:center;justify-content:space-between;position:relative;min-height:36px;width:100%;padding:7px 10px 7px 38px;text-align:left;border:1px solid #4d4d44;border-radius:2px;background:#292a26;font-size:13px;font-weight:650}
+#orders button::before{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#d9c29b;width:17px;text-align:center;font:700 14px var(--mono)}
+#orders button:nth-child(1)::before{content:"❯❯";letter-spacing:-4px}
+#orders button:nth-child(2)::before{content:"▰"}#orders button:nth-child(3)::before{content:"✈"}
+#orders button span:last-child{font:600 11px var(--mono);color:#dbc397}
+#orders button:enabled:hover{background:#3a352b;border-color:#b89a6e}
+#orders button:disabled{opacity:.5}
+#tip,#cooldown{margin-top:5px}#cooldown{color:#e6bc82}#bonusList{color:#c5d4bb;margin:3px 0 4px}
+#next,.return{border:1px solid #f5cf9a;background:linear-gradient(#eac38f,#d8a76c);color:#231e18;border-radius:2px;padding:10px 15px;font-weight:750}
+#next{width:100%;margin-top:9px}#next:hover,.return:hover{background:#f1ce9f}
+#reportOpen{width:100%;margin-top:7px}
+dialog{width:min(450px,calc(100% - 24px));max-height:85vh;overflow-y:auto;border:1px solid #797466;border-radius:3px;background:#21231f;color:var(--text);padding:22px;box-shadow:0 28px 100px #000a}
+dialog::backdrop{background:#090b0cce}dialog h2{font-size:23px;margin-bottom:15px}dialog h3{font-size:14px;color:var(--gold);margin:13px 0 3px}
+dialog p{font-size:14px;color:var(--sub);line-height:1.65}dialog>.return{margin-top:17px}
+#missionOptions{display:grid;gap:7px;margin:5px 0 13px}
+#missionOptions button{display:grid;gap:3px;position:relative;text-align:left;padding:10px 14px 10px 37px;background:#181b18;border:1px solid #4d4e47;border-radius:2px}
+#missionOptions button::before{content:"";position:absolute;left:14px;top:15px;width:10px;height:10px;border:1px solid #97978a;border-radius:50%}
+#missionOptions button:hover{border-color:var(--gold)}#missionOptions button[aria-pressed=true],#missionOptions button.selected{background:#352f25;border-color:#bca173}
+#missionOptions button[aria-pressed=true]::before,#missionOptions button.selected::before{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 2px #352f25}
+#missionOptions strong{font-size:15px}#missionOptions span,#missionDialog .confirmation{font-size:13px;color:var(--sub);line-height:1.55}
+.dialog-actions{justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}.dialog-actions button{min-height:40px}
+#reportStats{list-style:none;padding:0;margin:15px 0;border-top:1px solid var(--line)}
+#reportStats li{padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--sub)}#reportStats strong{color:var(--gold)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 280px;padding:10px;gap:8px}.pane{padding:11px 12px}.field canvas{height:clamp(415px,61vh,660px)}#districtList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:735px){.top{min-height:56px;gap:10px;padding:8px 12px;flex-wrap:wrap}.brand{gap:6px}.mark{width:29px;height:29px}h1{font-size:18px}.brand small{font-size:7px}.top-stats{gap:8px}.stat{padding-left:8px}.stat strong{font-size:12px}.stat span{font-size:9px}.manual{min-height:31px;padding:5px 8px}main{display:flex;flex-direction:column;padding:7px;gap:7px}.workspace,aside{width:100%}.field canvas{height:clamp(265px,47vh,465px)}.map-head{padding:9px 10px 16px}.map-head h2{font-size:18px}.map-title .micro{font-size:8px}.map-tools button{min-width:25px;padding:3px 5px}.map-legend{padding:6px 9px;gap:8px;font-size:10px}.districts{padding:8px 9px}#districtList{margin-top:4px}.report{padding:8px 9px}.model-view{order:1;border-top:1px solid var(--line);border-bottom:0}#modelCanvas{height:160px}.pane{padding:11px 14px}#orders{grid-template-columns:repeat(3,minmax(0,1fr))}#orders button{padding:7px 2px;font-size:12px;text-align:center;flex-direction:column;gap:3px}#orders button::before{display:none}}
+@media(max-width:560px){.top{display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.top-stats{justify-self:end}.header-actions{grid-column:1/-1;justify-self:end}.header-actions button{padding:4px 10px;min-height:28px}dialog{padding:17px}}
+
+.command-heading,.support-heading{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.command-heading a{color:var(--gold);font-size:11px;border-bottom:1px solid #a0815077;text-decoration:none}
+.command-heading a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.terrain-strip{padding:7px 14px 0;font-size:12px;color:#d4c9b1;line-height:1.5}
+#frontIntel,#enemyPlan,#rushHint{font-size:12px;line-height:1.55;color:var(--sub);white-space:pre-line;overflow-wrap:anywhere}
+#frontIntel{border-left:2px solid #c29b61;background:#151815;padding:5px 7px;color:#e0d8c6;margin-top:8px}
+#enemyPlan{margin:5px 0;color:#e4b298}
+#frontIntel:empty,#enemyPlan:empty,.terrain-strip:empty{display:none}
+#supportSection{grid-column:1;grid-row:2;scroll-margin-top:8px;background:#1b1d1a;border:1px solid var(--line);border-radius:3px;padding:12px 14px}
+#supportSection:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
+.support-heading{margin-bottom:9px;flex-wrap:wrap;gap:3px 8px}
+.support-heading h2{font-size:16px;color:var(--text);letter-spacing:.04em}
+#sortieStatus{font-size:12px;color:var(--gold)}
+.support-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(140px,1fr);gap:12px;align-items:start}
+#strategicOrders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#strategicOrders button,#rushOrder{border-radius:2px;border:1px solid #52534a;background:#272924;color:var(--text);text-align:left;min-height:43px;padding:7px 10px}
+#strategicOrders button{display:flex;align-items:baseline;justify-content:space-between;gap:2px 7px;flex-wrap:wrap}
+#strategicOrders strong,#rushOrder{font-size:13px;font-weight:700}#strategicOrders small{font:11px var(--sans);color:#c6b896}
+#strategicOrders button:enabled:hover,#rushOrder:enabled:hover{border-color:var(--gold);background:#39352b}
+#strategicOrders button:disabled,#rushOrder:disabled{color:#b2afa4;background:#21231f;border-color:#3b3d36}
+#strategicOrders button:disabled small{color:#a9a79a}
+.rush-group{padding-left:12px;border-left:1px solid var(--line)}
+#rushOrder{width:100%;border-left:3px solid #ae8754;color:var(--gold)}
+#rushHint{margin-top:5px}
+@media(min-width:736px){aside{grid-row:1/span 2;grid-column:2}}
+@media(max-width:1000px){.support-grid{grid-template-columns:1fr}.rush-group{margin:0;border:0;padding:0;display:flex;align-items:center;gap:8px}#rushOrder{width:auto;flex:none}#rushHint{margin:0}}
+@media(max-width:735px){#supportSection{width:100%;padding:12px}aside{display:contents}.pane{width:100%;background:#1c1e1b;border:1px solid var(--line);border-radius:3px}.pane:last-child{border:1px solid var(--line)}.model-view{width:100%;border:1px solid var(--line)}.terrain-strip{padding:6px 9px 0;font-size:11px}.support-heading{margin-bottom:7px}}
+</style></head><body>
+<header class="top">
+  <div class="brand"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 13v22L24 46 4 35V13Z" fill="#352c21" stroke="currentColor" stroke-width="1.5"/><path d="m11 26 13-15 13 15-13-8zM13 32l11-10 11 10-11-4z" fill="currentColor"/></svg><div><h1>雾冈行动</h1><small>OPERATION FOGHARBOR</small></div></div>
+  <div class="top-stats"><div class="stat"><span>行动回合</span><strong id="roundTag"></strong></div><div class="stat"><span>已控据点</span><strong id="ownedTag"></strong></div></div>
+  <div class="header-actions"><button id="missionOpen" class="manual" aria-haspopup="dialog" aria-controls="missionDialog">行动选择</button><button class="manual" aria-haspopup="dialog" aria-controls="manual" onclick="manual.showModal()">指挥手册</button></div>
+</header>
+<main>
+<section class="workspace" aria-label="战区作战地图">
+  <div class="map-head"><div class="map-title"><small class="micro" id="mapCode" lang="en">FOGHARBOR COMMAND</small><h2 id="missionName">雾港市区</h2></div><div class="map-tools" aria-label="地图工具"><button id="soundSwitch" aria-pressed="false">音效关</button><button id="zoomOut" aria-label="缩小地图">−</button><button id="zoomReset" aria-label="重置地图视角">100%</button><button id="zoomIn" aria-label="放大地图">+</button></div></div>
+  <div class="field"><canvas width="960" height="640" aria-label="战区航拍地图。也可使用下方据点按钮选择目标。"></canvas></div>
+  <div class="map-legend"><p id="saveState"></p><span><i></i>已控制</span><span><i></i>争夺中</span><span><i style="background:#e5e9d9"></i>未控制</span><span id="enemyLegend" hidden><i style="background:#df8b7e"></i>敌控</span><span><b>!</b>本轮反扑</span></div>
+  <p id="terrainRule" class="terrain-strip"></p>
+  <div class="districts"><div class="area-switch"><span class="eyebrow">选择据点</span><nav aria-label="切换战场"><button id="pick-field">田野争夺 ↗</button><button id="pick-raid">装甲突袭 ↗</button></nav></div><nav id="districtList" aria-label="选择据点"></nav></div>
+  <div class="report"><small>行动简报</small><p id="log" role="status"></p></div>
+</section>
+<aside aria-label="战区指挥台">
+  <section class="model-view" aria-label="支援装备模型">
+    <div class="model-head"><h2 id="modelTitle">主战坦克</h2><div class="model-switch" role="group" aria-label="选择装备模型"><button id="modelTank" aria-pressed="true">坦克</button><button id="modelJet" aria-pressed="false">战机</button></div></div>
+    <div class="equipment-stage"><canvas id="modelCanvas" width="440" height="180" aria-label="装备三维模型，可左右拖动旋转"></canvas>
+    <img id="equipmentStill" alt="" aria-hidden="true">
+    <button id="equipmentView" title="切换装备近景与可旋转模型">查看 3D 模型</button></div>
+  </section>
+  <section class="pane"><span class="eyebrow">目标情报</span><h2 id="sector"></h2><p id="intel"></p><progress id="meter" max="100" aria-label="目标控制度"></progress><p id="frontIntel"></p><p id="bonus"></p></section>
+  <section class="pane"><div class="command-heading"><span class="eyebrow">下达指令</span><a href="#supportSection">战略支援 ↓</a></div><h3 id="power"></h3><div id="orders"></div><p id="tip"></p><p id="cooldown"></p></section>
+  <section class="pane"><span class="eyebrow">当前据点收益</span><p id="bonusList"></p><p id="statusText"></p><p id="enemyPlan"></p><button id="next"></button><button class="manual" id="reportOpen" aria-haspopup="dialog" aria-controls="reportDialog" hidden>查看战后报告</button></section>
+</aside>
+<section id="supportSection" tabindex="-1" aria-labelledby="supportTitle">
+  <div class="support-heading"><h2 id="supportTitle">战略支援</h2><span id="sortieStatus"></span></div>
+  <div class="support-grid">
+    <div id="strategicOrders" role="group" aria-label="据点设施支援"></div>
+    <div class="rush-group" id="mobileOps"><button id="rushOrder" type="button" aria-describedby="rushHint">装甲突进 · 5 点</button><p id="rushHint"></p><button type="button" id="transferOrder" aria-describedby="transferHint">驻军调防 · 1 点</button><p id="transferHint"></p></div>
+  </div>
+</section>
+</main>
+<dialog id="missionDialog" aria-labelledby="missionHeading">
+  <h2 id="missionHeading">选择行动</h2>
+  <div id="missionOptions" role="group" aria-label="可选行动"></div>
+  <p class="confirmation">点击“开始行动”会替换当前战局及其进度。</p>
+  <div class="dialog-actions"><button class="manual" id="missionCancel">返回当前战局</button><button class="return" id="missionStart">开始行动</button></div>
+</dialog>
+<dialog id="reportDialog" aria-labelledby="reportTitle" aria-describedby="reportSummary">
+  <small class="eyebrow">战后报告</small><h2 id="reportTitle"></h2>
+  <p id="reportSummary"></p><ul id="reportStats"></ul>
+  <div class="dialog-actions"><button class="manual" id="reportClose">查看地图</button><button class="return" id="reportReplay">再次挑战</button></div>
+</dialog>
+<dialog id="manual" aria-labelledby="manualTitle"><h2 id="manualTitle">战区指挥手册</h2>
+<h3>行动目标</h3><p>在所选行动的回合时限内控制全部六个据点。点击地图标记或据点按钮查看敌情，沿连线从己方据点推进。</p>
+<h3>基础指令与反扑</h3><p>步兵部署后在当地持续增加控制度，装甲推进立即争取控制度，空袭还能抵消该地本轮反扑。地图上的惊叹号会标出反扑地点。敌方盯上己方据点时，你也可以增派步兵或呼叫空袭。</p>
+<h3>控制设施</h3><p>将设施控制度提升至 100% 即可调用对应装备。B 提供轻型坦克，C 提供战斗机，D 提供武装直升机，E 提供轰炸机。四种设施支援每回合合计可出动一次。设施失守后暂停调用，夺回时沿用原有冷却进度。</p>
+<h3>野战与突袭</h3><p>野战与突袭战区会按地形改变推进效果。选择据点后，用目标情报比较行动预估，再决定投入步兵还是装甲。在符合条件的目标上，可从战略支援区下达独立的装甲突进指令。</p>
+<h3>主动防御</h3><p>野战中，每个据点最多驻扎一队步兵。控制度达到 60% 时解除敌军占领，达到 100% 时接管设施。敌军在预告目标上将控制度压至 15% 或以下时可重新占领并驱离驻军。每逢第 3、6、9 等回合，若敌军仍有设施及 3 点储备，它会发起 38 点强反扑；其余反扑为 28 点。结束回合前，可参考敌方计划，决定本轮支援用于推进还是守住设施。</p>
+<h3>补给与整备</h3><p>每轮基础补给为 4 指挥点，最多保留 8 点。结算后控制 B，可额外获得 1 点。控制 C 后，常规空袭下一回合即可再次呼叫。每项行动的额外条件见行动选择中的战区简报。</p>
+<button class="return" onclick="manual.close()">返回指挥台</button></dialog>
+<script>
